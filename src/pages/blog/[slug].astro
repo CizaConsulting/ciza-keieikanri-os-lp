@@ -1,6 +1,7 @@
 ---
 import { getCollection, render } from 'astro:content';
 import BlogLayout from '../../layouts/BlogLayout.astro';
+import YouTubeEmbed from '../../components/YouTubeEmbed.astro';
 import { SITE_URL, CORP_URL, COMPANY_NAME } from '../../lib/site';
 
 export async function getStaticPaths() {
@@ -53,6 +54,8 @@ const jsonLd = {
       <h1>{post.data.title}</h1>
       <Content />
     </div>
+
+    {post.data.videos.map((id) => <YouTubeEmbed id={id} />)}
 
     {/* セルフチェック導線。テンプレート側に持たせているので全記事（今後の自動公開分を含む）に反映される */}
     <aside class="check-box">

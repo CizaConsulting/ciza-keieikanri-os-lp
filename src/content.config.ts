@@ -11,6 +11,8 @@ const blog = defineCollection({
     // タイトル・説明文などを改訂した日。JSON-LD の dateModified に使う
     updated: z.coerce.date().optional(),
     author: z.string(),
+    // 本文の後に埋め込む YouTube 動画の ID（src/data/videos.ts に登録したもの）
+    videos: z.array(z.string()).default([]),
   }),
 });
 

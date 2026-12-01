@@ -1,5 +1,6 @@
 ---
 import BlogLayout from '../layouts/BlogLayout.astro';
+import YouTubeEmbed from '../components/YouTubeEmbed.astro';
 import { SITE_URL, CORP_URL, COMPANY_NAME, CTA_FORM_URL } from '../lib/site';
 
 const PERSON_NAME = "川原 拓馬";
@@ -48,6 +49,10 @@ const jsonLd = {
         <a href={CTA_FORM_URL} target="_blank" rel="noopener noreferrer" class="btn btn-gradient">無料相談を申し込む &rarr;</a>
       </div>
     </div>
+
+    <section class="profile-section">
+      <YouTubeEmbed id="qSYON8hZzjo" heading="代表の考え方を動画で" lead="実際の経営改善の事例や企業の数字を題材に、経営の問題と可能性を読み解くYouTubeチャンネルを運営しています。" />
+    </section>
 
     <section class="profile-section rv">
       <h2>実績サマリー</h2>
