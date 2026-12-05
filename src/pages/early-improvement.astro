@@ -1,0 +1,834 @@
+---
+import BlogLayout from '../layouts/BlogLayout.astro';
+import KitNewsletterForm from '../components/KitNewsletterForm.astro';
+import { SITE_URL, CORP_URL, COMPANY_NAME } from '../lib/site';
+import '../styles/early-improvement.css';
+
+// URL はサイトの命名規則（trailingSlash: never、/mid-sized-companies と同じ形）に合わせて /early-improvement。
+// /early-improvement/ でアクセスしても Vercel が末尾スラッシュなしへリダイレクトする。
+// UTM 付きで開かれても canonical はこの URL（BlogLayout が canonicalUrl をそのまま出す）。
+const canonicalUrl = `${SITE_URL}/early-improvement`;
+const title = '早期経営改善計画策定支援（Vアップ事業）｜大阪・兵庫｜シザコンサルティング';
+const description = '大阪・兵庫の中小企業向け早期経営改善計画策定支援。元銀行員の経営コンサルタントが、利益改善余地の発見、経営課題の整理、改善策の数値検証、経営改善計画の策定、3年間の伴走支援を提供。国の支援制度適用時は自己負担40万円。';
+const ogImage = `${SITE_URL}/early-improvement/ogp.png`;
+
+// 制度の根拠資料（2026年3月31日改訂、一般の認定支援機関向け）
+const OFFICIAL_URL = 'https://www.chusho.meti.go.jp/keiei/saisei/04.html';
+const MANUAL_URL = 'https://www.chusho.meti.go.jp/keiei/saisei/download/04/04_manual01.pdf';
+// 制度情報を最後に確認した日。制度改定を確認したらここを更新する。
+const VERIFIED_ON = '2026年12月3日';
+const CONTACT_EMAIL = 'kawahara@ciza.co.jp';
+const YOUTUBE_URL = 'https://www.youtube.com/@takuma_kawahara';
+const CRED_NO = '104727001912';
+
+// 既存の無料相談フォーム（Google フォーム）を再利用。「その他ご相談事項など(任意)」欄に
+// この LP からの相談であることを事前入力し、回答一覧で判別できるようにする。
+const FORM_BASE = 'https://docs.google.com/forms/d/e/1FAIpQLSdOiUkRfilqyIvQkx6vgKrnmJA6SRXrOHZmrYgVJiupJFoZtA/viewform';
+const FORM_URL = `${FORM_BASE}?usp=pp_url&entry.1205796566=${encodeURIComponent('【早期経営改善計画策定支援（Vアップ事業）について相談したい】\n')}`;
+
+// ── 02 経営者の悩み ──
+const worries = [
+  '売上は伸びているのに、思ったほど利益が残らない',
+  '今の商品・サービスの構成が、本当に最適なのか分からない',
+  '値上げしたいが、顧客離れが怖くて踏み切れない',
+  '業務をもっと効率化できそうだが、どこから変えればよいか分からない',
+  '設備投資や採用、事業承継の判断に自信が持てない',
+  '経営について、もう一歩踏み込んで相談できる相手がほしい',
+];
+
+// ── 02 続き：第三者の視点で見つかりうる改善余地 ──
+const gaps = [
+  ['商品・サービス構成', '売上の多い商品が、利益に貢献しているとは限りません。採算と業務負荷を踏まえて見直します。'],
+  ['価格設定・値上げ', 'コストが上がっても価格を据え置いていないか。価格・数量・変動費の関係を試算します。'],
+  ['業務の見直し', '慣習となった業務を、廃止・簡素化・外注・自動化できないかを検討します。'],
+  ['財務・資金', '利益と資金残高は一致しません。在庫、売掛金、借入返済など、資金の流れを見直します。'],
+  ['将来の経営リスク', '取引先への依存、コスト上昇、人材の退職、事業承継などに、早めに備えます。'],
+];
+
+// ── 03 利益率の試算（静的な表。シミュレーターと同じ式：年商 × 改善幅 ÷ 100） ──
+const profitTable = [
+  ['1億円', '100万円'],
+  ['3億円', '300万円'],
+  ['5億円', '500万円'],
+  ['10億円', '1,000万円'],
+];
+
+// ── 05 解決策の5つのプロセス ──
+const path = [
+  ['知る', '財務・事業の現在地を、客観的に把握する。'],
+  ['探る', '利益改善余地、成長の可能性、潜在リスクを探る。'],
+  ['確かめる', '重要な改善施策の効果とリスクを、数字で検証する。'],
+  ['決める', '何をやるか、何をやめるか、何を優先するかを決める。'],
+  ['振り返る', '3年間の定期レビューで、計画と実績を確認する。'],
+];
+
+// ── 06 これまでの経営コンサルティング支援テーマ ──
+// 早期経営改善計画策定支援（Vアップ事業）を利用した事例ではなく、当社の経営コンサルティング全般の支援テーマ。
+const themes = [
+  ['商品構成・価格戦略', '商品別の収益性や、価格改定時の数量変化・採算を分析し、売上だけでなく利益を重視した判断を支援。'],
+  ['業務の抜本的見直し', '業務の目的、必要性、工数、経済効果を整理し、廃止・効率化・外注などで経営資源を集中。'],
+  ['事業承継', '事業構造、業務の引継ぎ、後継者の役割、財務管理を整理し、漠然とした課題を行動計画へ。'],
+  ['財務リスクの早期発見', '損益・貸借対照表・キャッシュフロー・運転資金を分析し、問題が大きくなる前に対策を検討。'],
+];
+
+// 支援事例。公開許可と根拠資料を確認できたものだけを追加する（空の間は画面に何も出ない）。
+// 追加予定の候補（資料受領待ち。社名・金額・成果は資料を確認するまで書かない）：
+//   A 食品製造業（価格改定・商品構成の見直し・収益改善）／B 製造業（業務の抜本的見直し・経営資源の再配分）
+//   C 事業承継（課題の整理と承継に向けた実施事項の明確化）／D 継続的な財務顧問（改善余地の発見・財務リスクへの早期対処）
+// usesVup：早期経営改善計画策定支援（Vアップ事業）を利用した事例なら true。画面上のラベルで区別する。
+type Case = {
+  title: string; usesVup: boolean; profile: string; issue: string; hesitation: string;
+  analysis: string; decision: string; result: string; insight: string; href?: string;
+};
+const cases: Case[] = [];
+
+// 成果物の匿名化サンプル画像。公開できるものを受け取ったら { src, alt, caption } を追加する（空の間は概念図を表示）。
+const samples: { src: string; alt: string; caption: string }[] = [];
+
+// ── 07 支援で得られるもの ──
+const gets = [
+  ['自社の財務力・収益力の客観的な評価', '財務分析レポート'],
+  ['利益改善余地や潜在リスクの整理', 'ビジネスモデル俯瞰図・事業構造分析'],
+  ['重要な改善施策の数値検証', '施策ごとの効果・リスクの試算'],
+  ['取り組むべき課題と優先順位', '経営課題の整理'],
+  ['損益・資金繰りの将来計画', '損益計画・資金繰り計画'],
+  ['具体的な行動計画', 'アクションプラン'],
+  ['3年間の定期的な経営レビュー', '計画と実績の比較・次の打ち手の検討'],
+];
+
+// ── 08 選ばれる理由 ──
+const reasons = [
+  ['金融機関と|コンサルティング会社での経験', '代表は商工中金で法人営業と融資審査を担当し、その後、経営コンサルティング会社に勤務。金融機関の視点と経営者の視点の両方から、収益改善と財務戦略を考えます。'],
+  ['重要な経営判断を支えてきた実績', '価格改定、収益構造、業務改善、資金繰り、経営管理、事業承継など。書類の作成にとどまらず、経営判断そのものを支援してきました。補助金獲得支援は累計20億円超。'],
+  ['AIで探り、専門家が検証する', 'AIとデータ分析で、従来は工数がかかった改善可能性の探索や仮説の検証を効率的に行います。その結果を専門家が、前提・数字・事業の実態・実現可能性から検証し、経営への示唆に変えます。'],
+  ['自らも経営者である', 'コンサルティング会社の経営に加え、M&Aで承継した飲食事業の経営改善にも自ら取り組んでいます。重要な判断の難しさを、当事者として理解しています。'],
+];
+
+// ── 10 ご支援の流れ ──
+const flow = [
+  ['無料相談', '現状と課題意識を伺い、本サービスと制度が貴社に合うかを確認します。'],
+  ['制度利用の手続き', '原則として、取引金融機関への事前相談と事前相談書の取得のあと、中小企業活性化協議会に利用を申請します。'],
+  ['現状分析', '資料とヒアリングをもとに、経営課題と改善の可能性を整理します。'],
+  ['計画策定', '数値計画と行動計画を策定します。金融機関へ提出する前に、協議会へ計画案を提出します。'],
+  ['金融機関との共有', '計画の提出・説明と、受取書などの必要書類、費用支払申請を支援します。'],
+  ['3年間の伴走支援', '計画策定後最初の決算時から3年間、決算期を含め年2回以上、経営のレビューを行います。'],
+];
+
+// FAQ は「対象 → 支援内容 → 費用・支払 → 税理士・金融機関 → 伴走・契約」の順。構造化データもこの配列から出す。
+const faqs = [
+  { q: '経営に大きな問題がなくても利用できますか？', a: '黒字企業でも、収益力の向上や経営管理体制の整備など、制度の趣旨に沿った取り組みで、所定の要件を満たす場合は利用を検討できます。' },
+  { q: '何を改善したいか決まっていなくても相談できますか？', a: 'はい。現在の状況を整理し、どこに改善の可能性があるかを一緒に考えることも、本サービスの目的の一つです。' },
+  { q: 'どのような規模の会社が対象ですか？', a: '中小企業・小規模事業者が対象です。具体的な対象要件は業種や企業規模、経営状況などによって異なりますので、まずはご相談ください。' },
+  { q: '借入金がない会社でも利用できますか？', a: '決済口座を持つ金融機関等への事前相談や必要書類の取得、その他の対象要件を満たす場合は利用を検討できます。個別に確認します。' },
+  { q: '以前に利用したことがありますが、再度利用できますか？', a: '原則として複数回の利用はできません。過去の制度利用状況や例外の有無を確認した上で、適切な支援方法をご案内します。' },
+  { q: 'どのような分析をしてもらえますか？', a: '決算書、試算表、事業内容、ヒアリングなどから、財務、収益構造、経営課題を分析します。商品別・原価・顧客別などの詳細なデータがあれば、課題に応じて具体的な分析を検討します。分析の範囲は、企業の状況や利用できるデータによって異なります。' },
+  { q: '必ず利益が改善しますか？', a: '利益の改善を保証するサービスではありません。改善の可能性を探り、効果とリスクを検証した上で施策を検討します。成果は、実行の状況や経営環境によって異なります。' },
+  { q: '実行まで支援してもらえますか？', a: '標準プランは、分析、計画策定、3年間・年2回以上の定期的な伴走支援です。月次の経営相談や随時の相談、施策の実行代行、詳細な設備投資評価、M&A、財務デューデリジェンス、補助金の申請支援などは、別途のご相談・お見積りとなります。' },
+  { q: '支援費用の全額を一旦支払う必要がありますか？', a: 'いいえ。制度が適用された場合、お客様には自己負担分を弊社にお支払いいただき、補助対象となる残りの費用は協議会から弊社に直接支払われます。具体的なお支払い時期はご契約前にご案内します。' },
+  { q: '必ず80万円の補助を受けられますか？', a: 'いいえ。制度の対象要件、対象となる支援費用、中小企業活性化協議会の確認等によって決まります。' },
+  { q: 'すでに顧問税理士がいても依頼できますか？', a: 'はい。顧問税理士を変更する必要はありません。既存の顧問税理士との関係を維持しながら、財務・経営改善を支援します。' },
+  { q: '取引銀行への相談は必要ですか？', a: '原則として利用申請前に取引金融機関への事前相談が必要です。必要書類の取得や金融機関への説明もサポートします。' },
+  { q: '銀行から計画の提出を求められていなくても利用できますか？', a: '利用を検討できます。ただし、金融機関への事前相談や計画の提出など、制度上の手続きが必要です。' },
+  { q: '融資を受けられるようになりますか？', a: '金融機関への説明や将来の資金調達に向けた準備を支援しますが、融資の実行を保証するものではありません。' },
+  { q: '計画をつくった後も相談できますか？', a: '標準プランでは、計画策定後の最初の決算時から3年間、決算期を含め年2回以上の伴走支援を行います。より頻繁な経営相談や実務支援については、別途ご相談いただけます。' },
+  { q: '相談したら契約しなければなりませんか？', a: 'そのようなことはありません。初回相談では、現在の経営課題と制度の利用可能性について確認します。' },
+];
+
+// 関連するブログ記事（記事側のテンプレートからもこのページへリンクしている）
+const relatedPosts = [
+  ['/blog/job-level-profitability', '案件別採算の出し方｜忙しいのに儲からない原因は仕事の選び方にある'],
+  ['/blog/cash-flow-forecast', '資金繰りの予測は損益と分けて考える｜資金が苦しくなる月の見つけ方'],
+  ['/blog/investment-decision-criteria', '投資判断の基準がない｜銀行の評価は良いのに次の投資を決められない社長へ'],
+  ['/blog/outgrowing-your-advisor', '顧問税理士を変えるか迷ったときの判断基準'],
+];
+
+// 構造化データ。画面に出している内容（サービス名・提供者・対象・費用・期間・FAQ）と一致させること。
+const ORG_ID = `${CORP_URL}/#organization`;
+const PERSON_ID = `${SITE_URL}/about#person`;
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'Organization',
+      '@id': ORG_ID,
+      name: COMPANY_NAME,
+      url: `${CORP_URL}/`,
+      email: CONTACT_EMAIL,
+      founder: { '@id': PERSON_ID },
+      hasCredential: {
+        '@type': 'EducationalOccupationalCredential',
+        name: '経営革新等認定支援機関',
+        identifier: CRED_NO,
+        recognizedBy: { '@type': 'GovernmentOrganization', name: '中小企業庁' },
+      },
+    },
+    {
+      '@type': 'Person',
+      '@id': PERSON_ID,
+      name: '川原 拓馬',
+      jobTitle: '代表取締役',
+      worksFor: { '@id': ORG_ID },
+      image: `${SITE_URL}/profile-photo.jpg`,
+      url: `${SITE_URL}/about`,
+      alumniOf: ['神戸大学'],
+      sameAs: [`${CORP_URL}/`, YOUTUBE_URL],
+    },
+    {
+      '@type': 'Service',
+      '@id': `${canonicalUrl}#service`,
+      name: '早期経営改善計画策定支援（Vアップ事業）',
+      serviceType: '経営分析・経営改善計画の策定と3年間の伴走支援',
+      description: '財務・事業の分析、利益改善余地と潜在リスクの探索、改善施策の数値検証、損益計画・資金繰り計画・アクションプランからなる経営改善計画の策定、金融機関への提出・説明、計画策定後最初の決算時から3年間・決算期を含め年2回以上の伴走支援。中小企業庁の早期経営改善計画策定支援（Vアップ事業）が適用された場合、支援総額120万円（税込）のうち80万円が補助され、自己負担は40万円。対象費用の全額を立て替える必要はない。',
+      url: canonicalUrl,
+      provider: { '@id': ORG_ID },
+      areaServed: [{ '@type': 'State', name: '大阪府' }, { '@type': 'State', name: '兵庫県' }],
+      audience: { '@type': 'BusinessAudience', audienceType: '中小企業・小規模事業者の経営者' },
+      offers: {
+        '@type': 'Offer',
+        price: '1200000',
+        priceCurrency: 'JPY',
+        description: '支援総額（税込）。経営改善計画の策定75万円＋3年間の伴走支援45万円。制度が適用され全額が対象費用として認められた場合、補助80万円・自己負担40万円。',
+      },
+    },
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: '経営管理OS', item: `${SITE_URL}/` },
+        { '@type': 'ListItem', position: 2, name: '早期経営改善計画策定支援', item: canonicalUrl },
+      ],
+    },
+    {
+      '@type': 'FAQPage',
+      mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+    },
+  ],
+};
+---
+<BlogLayout title={title} description={description} canonicalUrl={canonicalUrl} ogImage={ogImage} jsonLd={jsonLd}>
+<main class="ei">
+
+  {/* ━━━ 01 ファーストビュー ━━━ */}
+  <section class="ei-hero" id="top"><div class="ei-w">
+    <nav class="ei-crumb" aria-label="パンくずリスト"><a href="/">経営管理OS</a><span aria-hidden="true">›</span><span>早期経営改善計画策定支援</span></nav>
+    <div class="ei-hero-grid">
+      <div class="ei-hero-copy">
+        <p class="ei-hero-eyebrow">大阪・兵庫の中小企業向け 経営改善コンサルティング</p>
+        <h1>
+          <span class="ei-h1-svc">早期経営改善計画策定支援（Vアップ事業）</span>
+          自社の可能性を、<br><span class="ei-em">プロの視点で探る。</span>
+        </h1>
+        <p class="ei-hero-lead">今の会社には、まだどれだけの<br class="sp">利益改善余地があるのか。</p>
+        <p class="ei-hero-sub">財務と経営の専門家が、自社だけでは気づきにくい改善の可能性や経営リスクを分析。何から取り組むべきか、どのような経営判断をすべきかを、数字をもとに一緒に考えます。</p>
+      </div>
+
+      <div class="ei-hero-offer">
+        <div class="ei-price" aria-label="費用の内訳">
+          <span class="ei-hero-tag"><b>2026年3月 制度拡充</b>｜国の支援制度を活用</span>
+          <p class="ei-price-inc"><b>経営分析・改善計画策定 ＋ 3年間の伴走支援</b></p>
+          <div class="ei-eq">
+            <div class="ei-eq-row"><span>支援総額</span><strong>120<small>万円</small></strong></div>
+            <div class="ei-eq-row minus"><span>国の補助</span><strong>80<small>万円</small></strong></div>
+            <div class="ei-eq-row total"><span>制度適用時の<br>自己負担</span><strong>40<small>万円</small></strong></div>
+          </div>
+          <p class="ei-price-flag">計画策定25万円＋3年間の伴走15万円。</p>
+          <p class="ei-note">税込。所定の要件を満たし、対象費用の全額が補助対象と認められた場合。</p>
+        </div>
+        <a href={FORM_URL} target="_blank" rel="noopener noreferrer" class="ei-btn ei-btn-primary" data-cta="hero"><span>まずは自社の経営について相談する<span class="ei-nw">（無料）&rarr;</span></span></a>
+      </div>
+
+      <div class="ei-hero-person">
+        <img src="/profile-photo.jpg" alt="代表 川原拓馬" width="52" height="52" loading="eager" decoding="async">
+        <span><strong>担当：代表 川原拓馬</strong>元 商工中金（法人営業・融資審査）／コンサルタント歴18年<br>認定経営革新等支援機関</span>
+      </div>
+    </div>
+  </div></section>
+
+  {/* ━━━ 02 経営者の悩み・改善余地 ━━━ */}
+  <section class="ei-sec alt" id="worries"><div class="ei-w">
+    <span class="ei-label">経営者の悩み</span>
+    <h2>経営をもっと良くしたい。<br>でも、<br class="sp">何から手を付ければいいのか。</h2>
+    <ul class="ei-pains">
+      {worries.map((w) => <li>{w}</li>)}
+    </ul>
+
+    <div class="ei-gapbox">
+      <h3>第三者の客観的な視点を入れると、<br class="pc"><br class="sp">こんな改善余地が<br class="sp">見つかることがあります。</h3>
+      <p class="ei-gapbox-lead">自社の中にいると、長年の慣習や成功体験によって、改善余地に気づきにくいものです。</p>
+      <dl class="ei-gaplist">
+        {gaps.map(([h, p]) => <div><dt>{h}</dt><dd>{p}</dd></div>)}
+      </dl>
+    </div>
+    <p class="ei-note" style="margin-top:14px;">※ 赤字企業だけの制度ではありません。黒字企業・成長途中の企業も、制度の趣旨に沿い、所定の要件を満たす場合は利用を検討できます。</p>
+  </div></section>
+
+  {/* ━━━ 03 利益改善の経済的インパクト ━━━ */}
+  <section class="ei-sec" id="impact"><div class="ei-w">
+    <span class="ei-label">利益改善の経済的インパクト</span>
+    <h2>利益率がわずか1ポイント変わるだけでも、<br class="pc">経営へのインパクトは大きい。</h2>
+    <p class="ei-claim">年商3億円の会社なら、営業利益率が1ポイント改善するだけで、<strong>年間300万円</strong>の利益増加。</p>
+    <div class="ei-two">
+      <div>
+        <table class="ei-tbl">
+          <caption>営業利益率が1ポイント改善した場合の年間利益増加額</caption>
+          <thead><tr><th scope="col">年間売上高</th><th scope="col">改善幅</th><th scope="col">年間利益増加額</th></tr></thead>
+          <tbody>
+            {profitTable.map(([s, v]) => <tr><th scope="row">{s}</th><td>1ポイント</td><td class="num">{v}</td></tr>)}
+          </tbody>
+        </table>
+        <p class="ei-formula"><b>計算式</b>年間売上高 × 営業利益率の改善幅（ポイント）÷ 100 ＝ 年間利益増加額<br>3年間の累計 ＝ 年間利益増加額 × 3（例：300万円 × 3 ＝ 900万円）</p>
+      </div>
+
+      <div class="ei-sim" id="sim-profit">
+        <p class="ei-sim-q">貴社の年商で試算してみる</p>
+        <fieldset class="ei-sim-field">
+          <legend>年間売上高</legend>
+          <div class="ei-chips">
+            <label><input type="radio" name="sim-sales" value="1"><span>1億円</span></label>
+            <label><input type="radio" name="sim-sales" value="3" checked><span>3億円</span></label>
+            <label><input type="radio" name="sim-sales" value="5"><span>5億円</span></label>
+            <label><input type="radio" name="sim-sales" value="10"><span>10億円</span></label>
+          </div>
+          <label class="ei-sim-custom" for="sim-sales-custom">その他の金額
+            <span><input type="number" id="sim-sales-custom" inputmode="decimal" min="0.1" max="1000" step="0.1" placeholder="例：2.5" aria-describedby="sim-sales-err">億円</span>
+          </label>
+          <p class="ei-sim-err" id="sim-sales-err" role="alert" hidden>0.1〜1,000億円の範囲で入力してください。</p>
+        </fieldset>
+        <div class="ei-sim-field">
+          <label for="sim-pt">営業利益率の改善幅　<b><output id="sim-pt-out" for="sim-pt">1.0</output>ポイント</b></label>
+          <input type="range" id="sim-pt" min="0.1" max="3" step="0.1" value="1">
+          <div class="ei-sim-scale" aria-hidden="true"><span>0.1</span><span>1.0</span><span>2.0</span><span>3.0</span></div>
+        </div>
+        <div class="ei-sim-out" aria-live="polite">
+          <div><span>年間利益増加額</span><strong id="sim-annual">300万円</strong></div>
+          <div><span>3年間継続した場合</span><strong id="sim-3y">900万円</strong></div>
+        </div>
+        <p class="ei-sim-formula" id="sim-formula">年商3億円 × 1.0 ÷ 100 ＝ 年間300万円</p>
+        <p class="ei-note">売上高が一定で、営業利益率の改善が実現・継続した場合の仮定計算です。改善効果を予測・保証するものではありません。</p>
+      </div>
+    </div>
+  </div></section>
+
+  {/* ━━━ 04 決断の難しさ・値上げシミュレーション ━━━ */}
+  <section class="ei-sec alt" id="decision"><div class="ei-w">
+    <span class="ei-label">仮想事例・値上げシミュレーション</span>
+    <h2>売上が減っても、<br class="sp">利益が増えることがある。</h2>
+    <p class="ei-lead">値上げで顧客が離れるかもしれない。商品を絞ると売上が減るかもしれない。分かっていても、経験や勘だけで決めるのは簡単ではありません。まずは、数字で確かめてみます。</p>
+
+    <div class="ei-sim wide" id="sim-price">
+      <dl class="ei-premise">
+        <div><dt>現在の単価</dt><dd>1,000円</dd></div>
+        <div><dt>単位変動費</dt><dd>700円</dd></div>
+        <div><dt>年間販売数量</dt><dd>10万個</dd></div>
+      </dl>
+      <p class="ei-sim-case" id="sim-case">10％値上げし、販売数量が10％減った場合</p>
+      <div class="ei-impact" aria-live="polite">
+        <div class="ei-impact-rev"><span>売上高</span><strong id="sim-drev">−100万円</strong></div>
+        <div class="ei-impact-mp"><span>限界利益</span><strong id="sim-delta">＋600万円</strong></div>
+      </div>
+
+      <div class="ei-sim-cols">
+        <div>
+          <div class="ei-sim-field">
+            <label for="sim-up">値上げ率　<b><output id="sim-up-out" for="sim-up">10</output>%</b></label>
+            <input type="range" id="sim-up" min="0" max="30" step="1" value="10">
+            <div class="ei-sim-scale" aria-hidden="true"><span>0%</span><span>10%</span><span>20%</span><span>30%</span></div>
+          </div>
+          <div class="ei-sim-field">
+            <label for="sim-down">販売数量の減少率　<b><output id="sim-down-out" for="sim-down">10</output>%</b></label>
+            <input type="range" id="sim-down" min="0" max="50" step="1" value="10">
+            <div class="ei-sim-scale" aria-hidden="true"><span>0%</span><span>25%</span><span>50%</span></div>
+          </div>
+          <p class="ei-keep" id="sim-keep-text"><b id="sim-keep-up">10</b>％の値上げなら、販売数量が<b id="sim-keep">25.0%</b>減るまでは、従来の限界利益を維持できます。</p>
+        </div>
+        <div>
+          <table class="ei-tbl compact">
+            <caption id="sim-cap">値上げ率10%・販売数量の減少率10%の場合</caption>
+            <thead><tr><th scope="col">項目</th><th scope="col">現状</th><th scope="col">値上げ後</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">販売価格</th><td class="num">1,000円</td><td class="num" id="sim-p">1,100円</td></tr>
+              <tr><th scope="row">年間販売数量</th><td class="num">10万個</td><td class="num" id="sim-q">9万個</td></tr>
+              <tr><th scope="row">年間売上高</th><td class="num">1億円</td><td class="num" id="sim-rev">9,900万円</td></tr>
+              <tr class="em"><th scope="row">年間限界利益</th><td class="num">3,000万円</td><td class="num" id="sim-mp">3,600万円</td></tr>
+            </tbody>
+          </table>
+          <div class="ei-sim-bars" aria-hidden="true">
+            <p>売上高</p>
+            <div><span>現状</span><i style="width:50%"></i><b>1億円</b></div>
+            <div class="after"><span>値上げ後</span><i id="sim-bar-rev" style="width:49.5%"></i><b id="sim-bar-rev-v">9,900万円</b></div>
+            <p>限界利益</p>
+            <div><span>現状</span><i style="width:50%"></i><b>3,000万円</b></div>
+            <div class="after mp"><span>値上げ後</span><i id="sim-bar" style="width:60%"></i><b id="sim-bar-v">3,600万円</b></div>
+          </div>
+        </div>
+      </div>
+      <div class="ei-sim-notes">
+        <p><b>計算式</b>新しい販売価格 ＝ 1,000円 ×（1 ＋ 値上げ率）／新しい販売数量 ＝ 10万個 ×（1 − 減少率）／限界利益 ＝（販売価格 − 単位変動費700円）× 販売数量。維持可能な数量減少率は、限界利益が現状の3,000万円と同じになる減少率です。</p>
+        <p>架空の数値による仮定計算です。固定費が変わらなければ営業利益も同じ額だけ増えますが、ここで示しているのは限界利益（売上高 − 変動費）の変化です。実際の結果は、需要、競合、顧客との関係、商品構成などによって異なります。</p>
+      </div>
+    </div>
+
+    <div class="ei-pull">
+      <h3>分かっていても踏み切れない経営判断に、<br class="pc">数字の裏付けを。</h3>
+      <p>大切なのは、値上げを勧めることではありません。値上げ、商品の絞り込み、業務の抜本的な見直しなど、重要な決断の前に、その効果とリスクを検証すること。数字があれば、納得感を持って判断しやすくなります。</p>
+    </div>
+    <div class="ei-cta">
+      <a href={FORM_URL} target="_blank" rel="noopener noreferrer" class="ei-btn ei-btn-primary" data-cta="mid"><span>まずは自社の経営について相談する<span class="ei-nw">（無料）&rarr;</span></span></a>
+    </div>
+  </div></section>
+
+  {/* ━━━ 05 解決策・5つのプロセス ━━━ */}
+  <section class="ei-sec" id="solution"><div class="ei-w">
+    <span class="ei-label">プロの客観的な視点</span>
+    <h2>一度、自社の経営を<br class="sp">プロの目で見直してみませんか。</h2>
+    <p class="ei-lead">財務と経営の専門家が、ご提供いただいたデータと経営者へのヒアリングをもとに、貴社の財務状況や事業構造を客観的に分析します。</p>
+    <ol class="ei-path">
+      {path.map(([h, p], i) => (
+        <li><span class="ei-path-no">{String(i + 1).padStart(2, '0')}</span><b>{h}</b><span>{p}</span></li>
+      ))}
+    </ol>
+  </div></section>
+
+  {/* ━━━ 06 支援事例・支援テーマ ━━━ */}
+  <section class="ei-sec alt" id="cases"><div class="ei-w">
+    <span class="ei-label">支援事例・支援テーマ</span>
+    <h2>これまでの経営コンサルティングで、<br class="pc">取り組んできたテーマ。</h2>
+
+    {cases.length > 0 && (
+      <div class="ei-cases">
+        {cases.map((c) => (
+          <article class="ei-case">
+            <p class="ei-case-tag">{c.usesVup ? '早期経営改善計画策定支援（Vアップ事業）の利用事例' : '経営コンサルティングの支援事例'}</p>
+            <h3>{c.title}</h3>
+            <dl>
+              <div><dt>業種・企業概要</dt><dd>{c.profile}</dd></div>
+              <div><dt>当初の経営課題</dt><dd>{c.issue}</dd></div>
+              <div><dt>踏み切れなかった理由</dt><dd>{c.hesitation}</dd></div>
+              <div><dt>シザが行った分析・検証</dt><dd>{c.analysis}</dd></div>
+              <div><dt>経営者の判断・施策</dt><dd>{c.decision}</dd></div>
+              <div><dt>実際に得られた成果</dt><dd>{c.result}</dd></div>
+              <div><dt>コンサルタントの考察</dt><dd>{c.insight}</dd></div>
+            </dl>
+            {c.href && <a class="ei-link" href={c.href}>この事例を詳しく見る &rarr;</a>}
+          </article>
+        ))}
+      </div>
+    )}
+
+    <div class="ei-themes">
+      {themes.map(([h, p]) => (
+        <div class="ei-theme"><h3>{h}</h3><p>{p}</p></div>
+      ))}
+    </div>
+    <p class="ei-note" style="margin-top:12px;">※ 経営コンサルティング全般で扱ってきた支援テーマの例で、早期経営改善計画策定支援（Vアップ事業）を利用した事例ではありません。</p>
+  </div></section>
+
+  {/* ━━━ 07 具体的なサービス内容・成果物・3年間の伴走 ━━━ */}
+  <section class="ei-sec" id="support"><div class="ei-w">
+    <span class="ei-label">具体的なサービス内容</span>
+    <h2>この支援で、<br class="sp">貴社が手にするもの。</h2>
+    <div class="ei-gets-grid">
+      <ol class="ei-gets">
+        {gets.map(([v, d]) => <li><b>{v}</b><span>{d}</span></li>)}
+      </ol>
+      {samples.length > 0 ? (
+        <div class="ei-samples">
+          {samples.map((s) => <figure><img src={s.src} alt={s.alt} loading="lazy" decoding="async"><figcaption>{s.caption}</figcaption></figure>)}
+        </div>
+      ) : (
+        <div>
+          <div class="ei-deliv-cards">
+            <figure class="ei-dc">
+              <div class="ei-dc-fig" aria-hidden="true">
+                <div class="ei-dc-bars"><span style="height:46%"></span><span style="height:68%"></span><span style="height:58%"></span><span style="height:80%"></span></div>
+                <div class="ei-dc-kpi"><span>収益性</span><span>安全性</span><span>効率性</span></div>
+              </div>
+              <figcaption><b>財務分析レポート</b></figcaption>
+            </figure>
+            <figure class="ei-dc">
+              <div class="ei-dc-fig" aria-hidden="true">
+                <div class="ei-dc-flow"><span>仕入</span><i>→</i><span class="me">自社</span><i>→</i><span>顧客</span></div>
+              </div>
+              <figcaption><b>ビジネスモデル俯瞰図</b></figcaption>
+            </figure>
+            <figure class="ei-dc">
+              <div class="ei-dc-fig" aria-hidden="true">
+                <table class="ei-dc-tbl"><tr><th></th><th>1年目</th><th>2年目</th><th>3年目</th></tr><tr><th>売上</th><td>—</td><td>—</td><td>—</td></tr><tr><th>利益</th><td>—</td><td>—</td><td>—</td></tr><tr><th>資金</th><td>—</td><td>—</td><td>—</td></tr></table>
+              </div>
+              <figcaption><b>損益計画・資金繰り計画</b></figcaption>
+            </figure>
+            <figure class="ei-dc">
+              <div class="ei-dc-fig" aria-hidden="true">
+                <table class="ei-dc-tbl"><tr><th>施策</th><th>担当</th><th>期限</th></tr><tr><th>改善施策</th><td>—</td><td>—</td></tr><tr><th>進捗確認</th><td>—</td><td>—</td></tr></table>
+              </div>
+              <figcaption><b>アクションプラン</b></figcaption>
+            </figure>
+          </div>
+          <p class="ei-note" style="margin-top:10px;">※ 成果物の説明用の概念図です。実際の資料は、貴社の決算書・事業内容をもとに作成します。</p>
+        </div>
+      )}
+    </div>
+
+    <h3 class="ei-subhead" id="followup">計画をつくって終わりではない。<br class="sp">3年間、経営を一緒に振り返る。</h3>
+    <div class="ei-track">
+      <div class="ei-track-start"><b>計画策定</b>財務・事業の分析、改善策の数値検証、優先順位と行動計画の決定</div>
+      <div class="ei-track-arrow" aria-hidden="true">↓</div>
+      <div class="ei-track-tbl" role="table" aria-label="3年間の伴走支援のスケジュール">
+        <div class="ei-track-row head" role="row"><span role="columnheader">時期</span><span role="columnheader">レビュー（例）</span></div>
+        {['1年目', '2年目', '3年目'].map((y) => (
+          <div class="ei-track-row" role="row"><span role="rowheader">{y}</span><span role="cell">決算期を含め年2回</span></div>
+        ))}
+      </div>
+      <p class="ei-track-what"><b>各回で確認すること：</b>計画と実績の比較、財務と資金繰り、改善施策の進捗、新たな課題やリスク、次の取り組み。</p>
+    </div>
+    <p class="ei-note" style="margin-top:10px;">※ 制度上の期間は「計画策定後最初の決算時から3年間」、頻度は「決算期を含め年2回以上」です。具体的な時期は、ご契約内容と貴社の決算期に応じて決めます。</p>
+  </div></section>
+
+  {/* ━━━ 08 選ばれる理由・代表者メッセージ ━━━ */}
+  <section class="ei-sec ei-dark" id="why"><div class="ei-w">
+    <span class="ei-label">シザコンサルティングが選ばれる理由</span>
+    <h2>経営の数字を<br class="sp">分析するだけでなく、<br>その数字を経営判断につなげる。</h2>
+    <div class="ei-reasons">
+      {reasons.map(([h, p], i) => (
+        <div class="ei-reason">
+          <span class="ei-reason-no">{String(i + 1).padStart(2, '0')}</span>
+          {/* 見出しの「|」はスマホでだけ改行する位置 */}
+          <h3>{h.split('|').map((t, j) => (j ? <><br class="sp" />{t}</> : t))}</h3>
+          <p>{p}</p>
+        </div>
+      ))}
+    </div>
+    <p class="ei-cred">認定経営革新等支援機関（中小企業庁 認定、認定番号 {CRED_NO}、平成29年認定）。お預かりした情報は、機密性に配慮して取り扱います。</p>
+  </div></section>
+
+  <section class="ei-sec" id="message"><div class="ei-w">
+    <span class="ei-label">代表者メッセージ</span>
+    <div class="ei-message">
+      <img src="/profile-photo.jpg" alt="株式会社シザコンサルティング 代表取締役 川原拓馬" width="800" height="1341" loading="lazy" decoding="async">
+      <div>
+        <h2>経営者自身も気づいていない可能性を、<br class="pc">一緒に探りたい。</h2>
+        <div class="ei-message-body">
+          <p>多くの企業の経営に関わる中で、売上を増やすことだけが経営改善ではないと感じてきました。商品の絞り込みや値上げ、業務の見直しなど、当たり前に行ってきたことを見直すことで、大きな改善につながることがあります。</p>
+          <p>ただ、改革には痛みやリスクが伴います。私たちの役割は、経営者に代わって判断することではなく、数字で選択肢を検証し、経営者自身が納得して決断できるよう支えることです。</p>
+        </div>
+        <p class="ei-sign">株式会社シザコンサルティング<br><strong>代表取締役　川原 拓馬</strong></p>
+        <p class="ei-bio">神戸大学経営学部卒業。商工中金（法人営業・融資審査）、株式会社アットストリーム（コンサルティングファーム）を経て2012年に独立。コンサルタント歴18年。</p>
+        <div class="ei-message-links">
+          <a href="/about">代表プロフィールを見る &rarr;</a>
+          <a href={`${CORP_URL}/`} target="_blank" rel="noopener noreferrer">会社概要（コーポレートサイト）&rarr;</a>
+          <a href={YOUTUBE_URL} target="_blank" rel="noopener noreferrer">YouTube「社長、その数字ヤバいです。」&rarr;</a>
+        </div>
+      </div>
+    </div>
+  </div></section>
+
+  {/* ━━━ 09 料金・国の支援制度・サービス概要 ━━━ */}
+  <section class="ei-sec alt" id="fee"><div class="ei-w">
+    <span class="ei-label">料金・国の支援制度</span>
+    <h2>この経営改善支援を、<br class="sp">費用の3分の1の負担で。</h2>
+    <p class="ei-lead">中小企業庁の「早期経営改善計画策定支援（Vアップ事業）」を活用することで、対象費用（消費税込み）の3分の2が補助されます。</p>
+
+    <div class="ei-fee-grid">
+      <div>
+        <div class="ei-bar" role="img" aria-label="支援総額120万円のうち、補助が3分の2の80万円、自己負担が3分の1の40万円">
+          <div class="ei-bar-track">
+            <div class="ei-bar-gov">補助 80万円<small>2/3</small></div>
+            <div class="ei-bar-you">自己負担 40万円<small>1/3</small></div>
+          </div>
+        </div>
+        <div class="ei-bd">
+          <div class="ei-bd-head"><span>支援内容</span><span>支援費用</span><span>補助額</span><span>自己負担</span></div>
+          <div class="ei-bd-row"><span>計画策定</span><span data-k="支援費用">75万円</span><span data-k="補助額">50万円</span><span data-k="自己負担" class="you">25万円</span></div>
+          <div class="ei-bd-row"><span>3年間の伴走</span><span data-k="支援費用">45万円</span><span data-k="補助額">30万円</span><span data-k="自己負担" class="you">15万円</span></div>
+          <div class="ei-bd-row sum"><span>合計</span><span data-k="支援費用">120万円</span><span data-k="補助額">80万円</span><span data-k="自己負担" class="you">40万円</span></div>
+          <p class="ei-bd-cap">すべて税込。所定の要件を満たし、対象費用の全額が補助対象と認められた場合の金額です。制度の利用や補助額を保証するものではありません。</p>
+        </div>
+      </div>
+
+      <div>
+        <div class="ei-pay">
+          <p class="ei-pay-ttl">お支払いの流れ<br class="sp">（制度が適用された場合）</p>
+          <div class="ei-pay-fig" role="img" aria-label="計画策定費用75万円の例。お客様から自己負担分25万円、中小企業活性化協議会から支払決定後に50万円が、シザコンサルティングに支払われる">
+            <div class="ei-pay-src"><span>お客様から弊社へ</span><b>25万円</b><small>自己負担分</small></div>
+            <div class="ei-pay-src gov"><span>協議会から弊社へ</span><b>50万円</b><small>支払決定後</small></div>
+            <div class="ei-pay-arr"><i>↓</i><i>↓</i></div>
+            <div class="ei-pay-dst">シザコンサルティング<small>計画策定費用 75万円（税込）</small></div>
+          </div>
+          <p class="ei-pay-text">制度が適用された場合、お客様には自己負担分を弊社にお支払いいただき、補助対象となる残りの費用は、中小企業活性化協議会から弊社に直接支払われます。</p>
+          <p class="ei-note">計画策定費用の例です。伴走支援の費用は別の区分で申請・支払いを行います。具体的なお支払い時期はご契約前にご案内します。</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="ei-incl">
+      <div class="ei-incl-in">
+        <h3>料金に含まれる支援</h3>
+        <p>財務・事業の分析、改善余地と潜在リスクの探索、重要施策の数値検証、経営改善計画（損益計画・資金繰り計画・アクションプラン）の策定、金融機関への提出・説明の支援、3年間・決算期を含め年2回以上の伴走支援。</p>
+      </div>
+      <div class="ei-incl-out">
+        <h3>別途ご相談となるもの</h3>
+        <p>月次の経営相談・随時の相談、個別施策の実行代行、詳細な設備投資評価、M&amp;A、財務デューデリジェンス、補助金の申請支援など。</p>
+      </div>
+      <p class="ei-incl-note">分析の範囲は、企業の状況や利用できるデータによって異なります。本サービスは改善の可能性を探り、判断材料を提供するもので、利益改善や試算結果の実現を保証するものではありません。</p>
+    </div>
+
+    <ul class="ei-notes">
+      <li>※ 制度の利用には所定の要件があり、金融機関への事前相談や中小企業活性化協議会への申請・確認等が必要です。</li>
+      <li>※ 補助上限は、計画策定50万円・伴走支援30万円（通常枠の合計80万円）です（2026年3月31日改訂）。</li>
+    </ul>
+    <p class="ei-official">
+      <a class="ei-link" href={OFFICIAL_URL} target="_blank" rel="noopener noreferrer">中小企業庁「早期経営改善計画策定支援」</a>
+      <a class="ei-link" href={MANUAL_URL} target="_blank" rel="noopener noreferrer">マニュアル・FAQ（2026年3月31日改訂・PDF）</a>
+      <span class="ei-note">制度情報の最終確認日：{VERIFIED_ON}</span>
+    </p>
+
+    <h3 class="ei-subhead">サービス概要</h3>
+    <p class="ei-plain" style="margin-top:10px;">{COMPANY_NAME}は、大阪・兵庫を中心に、中小企業向けの財務・経営改善コンサルティングを提供する認定経営革新等支援機関です。早期経営改善計画策定支援では、財務分析、利益改善余地の探索、改善施策の数値検証、経営改善計画の策定、3年間の伴走支援を行っています。</p>
+    <dl class="ei-dl">
+      <div><dt>名称</dt><dd>早期経営改善計画策定支援（Vアップ事業）</dd></div>
+      <div><dt>提供会社</dt><dd>{COMPANY_NAME}（認定経営革新等支援機関、認定番号 {CRED_NO}）／担当 代表取締役 川原 拓馬</dd></div>
+      <div><dt>対象・地域</dt><dd>中小企業・小規模事業者（制度の要件あり）／大阪・兵庫を中心に対応</dd></div>
+      <div><dt>期間・費用</dt><dd>3年間の伴走支援付き／支援総額120万円、制度適用時の自己負担40万円（税込・条件あり）</dd></div>
+    </dl>
+
+    <div class="ei-cta">
+      <a href={FORM_URL} target="_blank" rel="noopener noreferrer" class="ei-btn ei-btn-primary" data-cta="fee"><span>まずは自社の経営について相談する<span class="ei-nw">（無料）&rarr;</span></span></a>
+    </div>
+  </div></section>
+
+  {/* ━━━ 10 ご支援の流れ・FAQ ━━━ */}
+  <section class="ei-sec" id="flow"><div class="ei-w">
+    <span class="ei-label">ご支援の流れ</span>
+    <h2>ご相談から、<br class="sp">計画策定・伴走支援まで。</h2>
+    <ol class="ei-flow">
+      {flow.map(([h, p], i) => (
+        <li><span class="ei-flow-step">STEP {String(i + 1).padStart(2, '0')}</span><h3>{h}</h3><p>{p}</p></li>
+      ))}
+    </ol>
+    <p class="ei-note" style="margin-top:20px;">※ 連名での申請など、手続きの例外は公式資料の定めに従います。手続きの詳細は、貴社の状況に合わせてご案内します。</p>
+  </div></section>
+
+  <section class="ei-sec alt" id="faq"><div class="ei-w">
+    <span class="ei-label">よくあるご質問</span>
+    <h2>よくあるご質問</h2>
+    <div class="ei-faq">
+      {faqs.map((f) => (
+        <details><summary>{f.q}</summary><p>{f.a}</p></details>
+      ))}
+    </div>
+  </div></section>
+
+  {/* ━━━ 11 お問い合わせ ━━━ */}
+  <section class="ei-final" id="contact"><div class="ei-w">
+    <span class="ei-label">お問い合わせ</span>
+    <h2>貴社には、まだどのような<br class="sp">可能性があるでしょうか。</h2>
+    <p class="ei-lead">経営をもっと良くしたい。取り組むべきことを整理したい。重要な経営判断について、客観的な意見を聞きたい。具体的な課題が決まっていなくても構いません。まずは、貴社の経営についてお聞かせください。</p>
+    <div class="ei-cta">
+      <a href={FORM_URL} target="_blank" rel="noopener noreferrer" class="ei-btn ei-btn-primary" data-cta="final">まずは無料で相談する &rarr;</a>
+      <p class="ei-note">初回相談では、経営課題と制度の利用可能性を確認します。</p>
+    </div>
+    <div class="ei-contact">
+      <p class="ei-contact-note">すでに弊社とお付き合いのある方は、普段のメールやLINEなどから直接ご相談いただくことも可能です。</p>
+      <p>株式会社シザコンサルティング　担当：川原 拓馬<br><a href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent('早期経営改善計画策定支援について')}`} class="ei-link" data-email="final">{CONTACT_EMAIL}</a></p>
+    </div>
+    {/* 相談の手前の方向けの、控えめなニュースレター登録。主導線（相談）より目立たせない */}
+    <div class="ei-nl" id="newsletter">
+      <h3>まだ相談の段階ではない方は、<br class="sp">ニュースレターから。</h3>
+      <p class="ei-nl-lead">経営改善や利益改善の事例、経営判断に役立つ財務知識、価格改定や投資・資金繰りの考え方、経営に役立つAIの活用、補助金や支援制度の情報を、中小企業の経営者に向けてお届けしています。</p>
+      <KitNewsletterForm />
+    </div>
+    <div class="ei-related">
+      <p>関連するコラム</p>
+      <ul class="ei-posts">
+        {relatedPosts.map(([href, t]) => <li><a href={href}>{t}</a></li>)}
+      </ul>
+      <p style="margin-top:28px;">経営管理OSのそのほかのサービス</p>
+      <div class="ei-related-links">
+        <a href="/">経営管理OS トップ</a>
+        <a href="/#services">3つの伴走プラン</a>
+        <a href="/mid-sized-companies">中堅企業の経営管理</a>
+        <a href="/check">無料セルフチェック</a>
+      </div>
+    </div>
+  </div></section>
+
+  {/* スマートフォン用の固定CTA。ファーストビューのボタンが見えなくなったら出し、最後の問い合わせ欄とフッターでは隠す */}
+  <div class="ei-sticky" aria-hidden="true" hidden>
+    <a href={FORM_URL} target="_blank" rel="noopener noreferrer" class="ei-btn ei-btn-primary" data-cta="sticky" tabindex="-1">まずは無料で相談する &rarr;</a>
+  </div>
+
+  {/* ニュースレターの確認メールからの戻り（?newsletter=confirmed）のときだけ表示する */}
+  <div class="ei-nl-done" role="status" hidden>
+    <p>ニュースレターの登録が完了しました。今後、経営改善や財務に役立つ情報をお届けします。</p>
+    <button type="button" class="ei-nl-done-close" aria-label="閉じる">&times;</button>
+  </div>
+
+</main>
+
+<script is:inline>
+// 計測（GA4。gtag はレイアウトで読み込み済み）
+//  contact_click … 相談フォームへのボタン（cta_location: hero / mid / fee / final / sticky）
+//  email_click   … メールアドレスのクリック
+//  simulator_use … 試算の操作（simulator: profit / price。1回の表示につき各1回だけ送る）
+// 問い合わせ完了は Google フォーム側で起きるため、ここでは「フォームへの遷移」までを計測する。
+(function () {
+  function send(name, params) { if (typeof gtag === 'function') gtag('event', name, params); }
+  document.querySelectorAll('[data-cta]').forEach(function (a) {
+    a.addEventListener('click', function () { send('contact_click', { cta_location: a.getAttribute('data-cta'), page_type: 'early_improvement' }); });
+  });
+  document.querySelectorAll('[data-email]').forEach(function (a) {
+    a.addEventListener('click', function () { send('email_click', { cta_location: a.getAttribute('data-email'), page_type: 'early_improvement' }); });
+  });
+  var used = {};
+  function markUsed(k) { if (!used[k]) { used[k] = true; send('simulator_use', { simulator: k, page_type: 'early_improvement' }); } }
+
+  // 万円（整数）を「1,200万円」「1億2,000万円」の形にする
+  function man(v) {
+    var neg = v < 0; v = Math.abs(Math.round(v));
+    var oku = Math.floor(v / 10000), rest = v % 10000;
+    var s = oku > 0 ? oku.toLocaleString('ja-JP') + '億' + (rest ? rest.toLocaleString('ja-JP') + '万' : '') + '円' : v.toLocaleString('ja-JP') + '万円';
+    return (neg ? '−' : '') + s;
+  }
+  function signed(v) { return v > 0 ? '＋' + man(v) : v < 0 ? man(v) : '±0万円'; }
+  function $(id) { return document.getElementById(id); }
+
+  // ── 利益率の試算：年間増加額 ＝ 年商 × 改善幅 ÷ 100、3年間 ＝ 年間 × 3 ──
+  // 小数の誤差を避けるため、年商は0.1億円単位・改善幅は0.1ポイント単位の整数で計算する（結果は万円の整数）。
+  (function () {
+    var radios = document.querySelectorAll('input[name="sim-sales"]');
+    var custom = $('sim-sales-custom'), err = $('sim-sales-err'), pt = $('sim-pt');
+    if (!pt || !custom) return;
+    function sales10() {
+      var raw = custom.value.trim();
+      if (raw !== '') {
+        var n = Number(raw);
+        if (!isFinite(n) || n < 0.1 || n > 1000) return null;
+        return Math.round(n * 10);
+      }
+      var sel = null;
+      radios.forEach(function (r) { if (r.checked) sel = r; });
+      if (!sel) { sel = radios[1]; sel.checked = true; }
+      return Math.round(Number(sel.value) * 10);
+    }
+    function render() {
+      var p10 = Math.min(30, Math.max(1, Math.round(Number(pt.value) * 10) || 10));
+      var ptTxt = (p10 / 10).toFixed(1);
+      $('sim-pt-out').textContent = ptTxt;
+      var s10 = sales10();
+      err.hidden = s10 !== null;
+      custom.setAttribute('aria-invalid', String(s10 === null));
+      if (s10 === null) {
+        $('sim-annual').textContent = '—'; $('sim-3y').textContent = '—';
+        $('sim-formula').textContent = '年間売上高を入力してください';
+        return;
+      }
+      var annual = s10 * p10; // 万円
+      $('sim-annual').textContent = man(annual);
+      $('sim-3y').textContent = man(annual * 3);
+      $('sim-formula').textContent = '年商' + (s10 / 10).toLocaleString('ja-JP') + '億円 × ' + ptTxt + ' ÷ 100 ＝ 年間' + man(annual);
+    }
+    radios.forEach(function (r) { r.addEventListener('change', function () { custom.value = ''; render(); markUsed('profit'); }); });
+    custom.addEventListener('input', function () {
+      if (custom.value.trim() !== '') radios.forEach(function (r) { r.checked = false; });
+      render(); markUsed('profit');
+    });
+    pt.addEventListener('input', function () { render(); markUsed('profit'); });
+    render();
+  })();
+
+  // ── 値上げの試算（単価1,000円・単位変動費700円・年間10万個） ──
+  // 値上げ率 u%・数量減少率 d% のとき、万円単位で 売上高 ＝ (100+u)(100−d)、限界利益 ＝ (30+u)(100−d)。
+  // 現状は売上高1億円（10,000万円）・限界利益3,000万円。維持可能な数量減少率 ＝ 100u ÷ (30+u)。
+  (function () {
+    var up = $('sim-up'), down = $('sim-down');
+    if (!up || !down) return;
+    function clamp(v, lo, hi) { v = Math.round(Number(v)); if (!isFinite(v)) v = lo; return Math.min(hi, Math.max(lo, v)); }
+    function render() {
+      var u = clamp(up.value, 0, 30), d = clamp(down.value, 0, 50);
+      var price = 1000 + 10 * u, qty = 100000 - 1000 * d;
+      var rev = (100 + u) * (100 - d), mp = (30 + u) * (100 - d);
+      var dRev = rev - 10000, dMp = mp - 3000;
+      $('sim-up-out').textContent = u; $('sim-down-out').textContent = d;
+      $('sim-case').textContent = u + '％値上げし、販売数量が' + d + '％減った場合';
+      $('sim-cap').textContent = '値上げ率' + u + '%・販売数量の減少率' + d + '%の場合';
+      $('sim-p').textContent = price.toLocaleString('ja-JP') + '円';
+      $('sim-q').textContent = (qty / 10000).toLocaleString('ja-JP') + '万個';
+      $('sim-rev').textContent = man(rev);
+      $('sim-mp').textContent = man(mp);
+      $('sim-drev').textContent = signed(dRev);
+      $('sim-delta').textContent = signed(dMp);
+      $('sim-delta').className = dMp < 0 ? 'neg' : dMp > 0 ? 'pos' : '';
+      $('sim-keep-up').textContent = u;
+      $('sim-keep').textContent = (100 * u / (30 + u)).toFixed(1) + '%';
+      // 棒グラフは項目ごとに「現状 ＝ 幅50%」とした相対表示
+      $('sim-bar-rev').style.width = (rev / 10000 * 50).toFixed(1) + '%';
+      $('sim-bar-rev-v').textContent = man(rev);
+      $('sim-bar').style.width = Math.min(100, mp / 3000 * 50).toFixed(1) + '%';
+      $('sim-bar-v').textContent = man(mp);
+    }
+    up.addEventListener('input', function () { render(); markUsed('price'); });
+    down.addEventListener('input', function () { render(); markUsed('price'); });
+    render();
+  })();
+
+  // 固定CTA（スマートフォンのみ CSS で表示）。最後の問い合わせ欄（その下にフッター）が画面に入ったら隠す
+  var bar = document.querySelector('.ei-sticky');
+  var hero = document.querySelector('[data-cta="hero"]');
+  var contact = document.getElementById('contact');
+  if (!bar || !hero || !contact) return;
+  bar.hidden = false;
+  var shown = null, ticking = false;
+  function update() {
+    ticking = false;
+    var show = hero.getBoundingClientRect().bottom < 0 && contact.getBoundingClientRect().top > window.innerHeight;
+    if (show === shown) return;
+    shown = show;
+    bar.classList.toggle('show', show);
+    bar.setAttribute('aria-hidden', String(!show));
+    bar.querySelector('a').tabIndex = show ? 0 : -1;
+  }
+  window.addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+  window.addEventListener('resize', update);
+  update();
+})();
+</script>
+
+{/* Kit の送信処理（f.convertkit.com は CSP で許可済み） */}
+<script is:inline async src="https://f.convertkit.com/ckjs/ck.5.js"></script>
+<script is:inline>
+// ニュースレター（Kit）まわり
+//  newsletter_submit    … 登録フォームの送信成功（ck.js の ckjs:submission:complete。確認メール送信まで）
+//  newsletter_confirmed … 確認メールのボタンから戻ってきたとき（?newsletter=confirmed）
+// メールアドレスなどの個人情報は計測に送らない。
+(function () {
+  function send(name, params) { if (typeof gtag === 'function') gtag('event', name, params); }
+  var form = document.querySelector('.ei-nl-form');
+  if (form) {
+    form.addEventListener('ckjs:submission:complete', function () { send('newsletter_submit', { page_type: 'early_improvement' }); });
+    // Kit のサーバーが返すエラー文は英語のため、日本語の案内に置き換える
+    var errs = form.querySelector('[data-element="errors"]');
+    var JA = '送信できませんでした。メールアドレスをご確認のうえ、時間をおいてもう一度お試しください。';
+    if (errs && 'MutationObserver' in window) {
+      new MutationObserver(function () {
+        var items = errs.querySelectorAll('li');
+        if (!items.length || (items.length === 1 && items[0].textContent === JA)) return;
+        errs.innerHTML = '';
+        var li = document.createElement('li'); li.textContent = JA; errs.appendChild(li);
+      }).observe(errs, { childList: true });
+    }
+  }
+  var done = document.querySelector('.ei-nl-done');
+  var params = new URLSearchParams(location.search);
+  if (done && params.get('newsletter') === 'confirmed') {
+    done.hidden = false;
+    done.querySelector('button').addEventListener('click', function () { done.hidden = true; });
+    send('newsletter_confirmed', { page_type: 'early_improvement' });
+    // 再読み込みや共有で再表示・二重計測しないよう、URL からパラメータを外す。
+    // ck_subscriber_id は Kit がリダイレクト時に付ける購読者ID。URL に残すと共有時に漏れるため外す。
+    params.delete('newsletter');
+    params.delete('ck_subscriber_id');
+    var q = params.toString();
+    history.replaceState(null, '', location.pathname + (q ? '?' + q : '') + location.hash);
+  }
+})();
+</script>
+</BlogLayout>

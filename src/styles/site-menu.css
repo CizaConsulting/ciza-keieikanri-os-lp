@@ -1,0 +1,38 @@
+/*
+ * スマートフォン用のハンバーガーメニュー（トップページと BlogLayout の共通ヘッダーで使用）。
+ * .astro の <style> はコンポーネント外に届かないため、素の CSS として両方から import する。
+ * 880px 以下でヘッダーのリンク（.nav-links）が隠れるので、その幅から表示する。
+ */
+
+.menu-btn{display:none;}
+.menu-panel{display:none;}
+
+/* ナビの項目が増えたので、中間の幅では詰めて1行に収める */
+@media(max-width:1120px) and (min-width:881px){
+  .nav .w .nav-links{gap:16px;font-size:13.5px;}
+  .nav .w .nav-links a{white-space:nowrap;}
+}
+/* トップページは項目が1つ多いので、さらに狭い幅では「成果物」を外す（ページ内で下にスクロールすれば見える） */
+@media(max-width:1040px) and (min-width:881px){
+  .nav .w .nav-links a[href="#showcase"]{display:none;}
+}
+
+@media(max-width:880px){
+  .nav .w > .btn{margin-left:auto;}
+  .menu-btn{display:inline-flex;flex-direction:column;justify-content:center;align-items:center;gap:5px;width:42px;height:42px;margin-left:8px;border:1px solid var(--border2);border-radius:10px;background:#fff;cursor:pointer;padding:0;flex-shrink:0;}
+  .menu-btn span{display:block;width:18px;height:2px;border-radius:1px;background:var(--ink);transition:transform .2s,opacity .2s;}
+  .menu-btn[aria-expanded="true"] span:nth-child(1){transform:translateY(7px) rotate(45deg);}
+  .menu-btn[aria-expanded="true"] span:nth-child(2){opacity:0;}
+  .menu-btn[aria-expanded="true"] span:nth-child(3){transform:translateY(-7px) rotate(-45deg);}
+
+  .menu-panel{position:fixed;top:64px;left:0;right:0;z-index:99;background:#fff;border-bottom:1px solid var(--border);box-shadow:0 20px 40px -20px rgba(0,0,0,.25);max-height:calc(100vh - 64px);overflow-y:auto;}
+  .menu-panel.open{display:block;}
+  .menu-panel nav{display:flex;flex-direction:column;padding:8px 20px 20px;}
+  .menu-panel nav a{display:block;padding:15px 4px;border-bottom:1px solid var(--border);font-size:15.5px;font-weight:700;color:var(--ink);}
+  .menu-panel nav a.menu-cta{margin-top:16px;border:none;border-radius:10px;text-align:center;color:#fff;background:linear-gradient(135deg,#94c74c,#b1d383);}
+}
+
+@media(max-width:420px){
+  .nav .w > .btn{padding:9px 12px;font-size:13px;}
+  .nav .nav-brand .brand-text{font-size:12.5px;}
+}

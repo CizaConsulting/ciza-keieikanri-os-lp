@@ -1,5 +1,6 @@
 ---
 import { COMPANY_NAME, COMPANY_NAME_EN, SITE_URL, CTA_FORM_URL } from '../lib/site';
+import '../styles/site-menu.css';
 
 interface Props {
   title: string;
@@ -117,13 +118,27 @@ a{color:inherit;text-decoration:none;}
   </a>
   <div class="nav-links">
     <a href="/#services">サービス</a>
+    <a href="/early-improvement">早期経営改善計画</a>
     <a href="/#why">選ばれる理由</a>
     <a href="/check">セルフチェック</a>
     <a href="/blog">ブログ</a>
     <a href="/#faq">FAQ</a>
   </div>
   <a href={CTA_FORM_URL} target="_blank" rel="noopener noreferrer" class="btn btn-dark">無料相談を申し込む &rarr;</a>
+  <button class="menu-btn" type="button" aria-label="メニュー" aria-expanded="false" aria-controls="site-menu"><span></span><span></span><span></span></button>
 </div></nav>
+<div class="menu-panel" id="site-menu">
+  <nav aria-label="メニュー">
+    <a href="/#services">サービス</a>
+    <a href="/early-improvement">早期経営改善計画</a>
+    <a href="/#why">選ばれる理由</a>
+    <a href="/check">セルフチェック</a>
+    <a href="/blog">ブログ</a>
+    <a href="/mid-sized-companies">中堅企業の経営管理</a>
+    <a href="/#faq">FAQ</a>
+    <a href={CTA_FORM_URL} target="_blank" rel="noopener noreferrer" class="menu-cta">無料相談を申し込む &rarr;</a>
+  </nav>
+</div>
 
 <slot />
 
@@ -134,6 +149,7 @@ a{color:inherit;text-decoration:none;}
   </div>
   <div class="footer-nav">
     <a href="/#services">サービス</a>
+    <a href="/early-improvement">早期経営改善計画</a>
     <a href="/#why">選ばれる理由</a>
     <a href="/check">セルフチェック</a>
     <a href="/blog">ブログ</a>
@@ -149,6 +165,14 @@ a{color:inherit;text-decoration:none;}
 </div></footer>
 
 <script>
+// ハンバーガーメニュー（スマートフォン）
+const menuBtn = document.querySelector('.menu-btn');
+const menuPanel = document.getElementById('site-menu');
+if (menuBtn && menuPanel) {
+  const setMenu = (open) => { menuPanel.classList.toggle('open', open); menuBtn.setAttribute('aria-expanded', String(open)); };
+  menuBtn.addEventListener('click', () => setMenu(!menuPanel.classList.contains('open')));
+  menuPanel.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => setMenu(false)));
+}
 const nav = document.querySelector('.nav');
 window.addEventListener('scroll', () => {
   nav.classList.toggle('scrolled', window.scrollY > 20);
