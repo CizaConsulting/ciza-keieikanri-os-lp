@@ -1,12 +1,12 @@
 {
   "version": 1,
-  "verifiedAt": "2026-11-27T23:43:57.461Z",
+  "verifiedAt": "2026-12-05T00:38:29.306Z",
   "siteBaseUrl": "https://keieikanri.ciza.co.jp",
-  "commit": "7aa4411bc6fd46b853d7cb418513659a41368acd",
+  "commit": "073fce2fd320fe03e82b41ec7adfbddf364136d3",
   "results": [
     {
-      "slug": "cash-flow-forecast",
-      "url": "https://keieikanri.ciza.co.jp/blog/cash-flow-forecast",
+      "slug": "information-sharing-record-rules",
+      "url": "https://keieikanri.ciza.co.jp/blog/information-sharing-record-rules",
       "status": 200,
       "checks": {
         "articleHttp200": true,
