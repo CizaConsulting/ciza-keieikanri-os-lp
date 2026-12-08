@@ -1,12 +1,12 @@
 {
   "version": 1,
-  "verifiedAt": "2026-12-05T00:38:29.306Z",
+  "verifiedAt": "2026-12-08T23:44:23.942Z",
   "siteBaseUrl": "https://keieikanri.ciza.co.jp",
-  "commit": "073fce2fd320fe03e82b41ec7adfbddf364136d3",
+  "commit": "bd69175cac9c01a32f6557080dd2d77244e98026",
   "results": [
     {
-      "slug": "information-sharing-record-rules",
-      "url": "https://keieikanri.ciza.co.jp/blog/information-sharing-record-rules",
+      "slug": "management-accounting-vs-financial",
+      "url": "https://keieikanri.ciza.co.jp/blog/management-accounting-vs-financial",
       "status": 200,
       "checks": {
         "articleHttp200": true,
