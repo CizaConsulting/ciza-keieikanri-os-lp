@@ -1,12 +1,12 @@
 {
   "version": 1,
-  "verifiedAt": "2026-12-08T23:44:23.942Z",
+  "verifiedAt": "2026-12-11T23:44:45.331Z",
   "siteBaseUrl": "https://keieikanri.ciza.co.jp",
-  "commit": "bd69175cac9c01a32f6557080dd2d77244e98026",
+  "commit": "407f6dccb32db8bf8600ac311ae1dff0aaa1342f",
   "results": [
     {
-      "slug": "management-accounting-vs-financial",
-      "url": "https://keieikanri.ciza.co.jp/blog/management-accounting-vs-financial",
+      "slug": "equipment-machine-profitability",
+      "url": "https://keieikanri.ciza.co.jp/blog/equipment-machine-profitability",
       "status": 200,
       "checks": {
         "articleHttp200": true,
