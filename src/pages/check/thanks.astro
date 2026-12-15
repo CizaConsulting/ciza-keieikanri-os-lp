@@ -38,4 +38,8 @@ const description = 'セルフチェック15問のPDFをメールでお送りし
       .body{font-size:15px;}
     }
   </style>
+  <script is:inline>
+    // セルフチェック登録の完了（Kit から戻ってきたページの表示）。個人情報は送らない。
+    if (typeof gtag === 'function') gtag('event', 'check_signup', { page_type: 'self_check' });
+  </script>
 </SqueezeLayout>
