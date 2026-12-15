@@ -1,12 +1,12 @@
 {
   "version": 1,
-  "verifiedAt": "2026-12-11T23:44:45.331Z",
+  "verifiedAt": "2026-12-15T23:39:24.329Z",
   "siteBaseUrl": "https://keieikanri.ciza.co.jp",
-  "commit": "407f6dccb32db8bf8600ac311ae1dff0aaa1342f",
+  "commit": "2d775d05f79da2ebd67c1400f5ba33a4dcb9574f",
   "results": [
     {
-      "slug": "equipment-machine-profitability",
-      "url": "https://keieikanri.ciza.co.jp/blog/equipment-machine-profitability",
+      "slug": "generative-ai-work-dependence",
+      "url": "https://keieikanri.ciza.co.jp/blog/generative-ai-work-dependence",
       "status": 200,
       "checks": {
         "articleHttp200": true,
