@@ -1,12 +1,12 @@
 {
   "version": 1,
-  "verifiedAt": "2026-12-15T23:39:24.329Z",
+  "verifiedAt": "2026-12-18T23:39:53.186Z",
   "siteBaseUrl": "https://keieikanri.ciza.co.jp",
-  "commit": "2d775d05f79da2ebd67c1400f5ba33a4dcb9574f",
+  "commit": "13fe6ff94b6d1c687fb89f4a594cabf56e422848",
   "results": [
     {
-      "slug": "generative-ai-work-dependence",
-      "url": "https://keieikanri.ciza.co.jp/blog/generative-ai-work-dependence",
+      "slug": "business-system-cost",
+      "url": "https://keieikanri.ciza.co.jp/blog/business-system-cost",
       "status": 200,
       "checks": {
         "articleHttp200": true,
