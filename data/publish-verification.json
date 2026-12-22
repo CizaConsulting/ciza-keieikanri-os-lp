@@ -1,12 +1,12 @@
 {
   "version": 1,
-  "verifiedAt": "2026-12-18T23:39:53.186Z",
+  "verifiedAt": "2026-12-22T23:41:45.857Z",
   "siteBaseUrl": "https://keieikanri.ciza.co.jp",
-  "commit": "13fe6ff94b6d1c687fb89f4a594cabf56e422848",
+  "commit": "22d3c97c4cbe046fbc77537aa07d5b8d7ea2a351",
   "results": [
     {
-      "slug": "business-system-cost",
-      "url": "https://keieikanri.ciza.co.jp/blog/business-system-cost",
+      "slug": "item-cost-sales-first",
+      "url": "https://keieikanri.ciza.co.jp/blog/item-cost-sales-first",
       "status": 200,
       "checks": {
         "articleHttp200": true,
