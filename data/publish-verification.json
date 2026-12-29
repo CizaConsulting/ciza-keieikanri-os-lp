@@ -1,12 +1,12 @@
 {
   "version": 1,
-  "verifiedAt": "2026-12-25T23:39:54.359Z",
+  "verifiedAt": "2026-12-29T23:39:22.008Z",
   "siteBaseUrl": "https://keieikanri.ciza.co.jp",
-  "commit": "72cca190f09302aae64f6381e364df5f05d2d383",
+  "commit": "96a97ddcd550c644064aadb5d28ea5618deac1b0",
   "results": [
     {
-      "slug": "production-planning-dependence",
-      "url": "https://keieikanri.ciza.co.jp/blog/production-planning-dependence",
+      "slug": "personnel-evaluation-design",
+      "url": "https://keieikanri.ciza.co.jp/blog/personnel-evaluation-design",
       "status": 200,
       "checks": {
         "articleHttp200": true,
